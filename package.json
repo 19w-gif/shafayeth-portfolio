@@ -1,0 +1,19 @@
+{
+  "name": "shafayeth-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive zero-build static portfolio for Md Shafayeth Ullah.",
+  "homepage": "https://shafayeth-portfolio.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/19w-gif/shafayeth-portfolio.git"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/portfolio.test.mjs",
+    "serve": "python3 -m http.server 4173 --bind 0.0.0.0"
+  }
+}

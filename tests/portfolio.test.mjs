@@ -235,7 +235,11 @@ test('PORTFOLIO_DATA stays in sync with static HTML and avoids known copy drift'
     ['README.md', readme],
   ]) {
     assert.doesNotMatch(content, /32\s*\+/, `${name} has inconsistent "32+" committee count`);
-    assert.doesNotMatch(content, /Youth's Voice/, `${name} should use curly apostrophe in Youth’s Voice`);
+    assert.doesNotMatch(
+      content,
+      /Youth's Voice/,
+      `${name} should use curly apostrophe in Youth’s Voice`
+    );
     assert.doesNotMatch(content, /MENTORS'/, `${name} should use curly apostrophe in MENTORS’`);
   }
   assert.match(html, /former/i, 'index.html should note former Campus Director status');
@@ -301,5 +305,24 @@ test('vercel.json configures clean URLs, security headers, and asset caching', (
   assert.ok(
     assetHeaders.headers.some((h) => h.key === 'Cache-Control'),
     'Missing Cache-Control header for /assets/*'
+  );
+});
+
+test('SEO files and downloadable PDF resume are present and valid', () => {
+  const robots = read('robots.txt');
+  const sitemap = read('sitemap.xml');
+  assert.match(robots, /User-agent:\s*\*/);
+  assert.match(robots, /Sitemap:\s*https:\/\/shafayeth-portfolio\.vercel\.app\/sitemap\.xml/);
+  assert.match(sitemap, /<urlset\b/);
+  assert.match(sitemap, /<loc>https:\/\/shafayeth-portfolio\.vercel\.app\/<\/loc>/);
+
+  const pdfPath = path.join(ROOT, 'assets', 'Md-Shafayeth-Ullah-CV.pdf');
+  assert.ok(fs.existsSync(pdfPath), 'Missing downloadable CV PDF');
+  const pdfBuf = fs.readFileSync(pdfPath);
+  assert.ok(pdfBuf.length > 1000, 'CV PDF looks unexpectedly small');
+  assert.equal(pdfBuf.subarray(0, 5).toString('ascii'), '%PDF-', 'Invalid PDF header');
+  assert.match(
+    html,
+    /href="assets\/Md-Shafayeth-Ullah-CV\.pdf"\s+download="Md-Shafayeth-Ullah-CV\.pdf"/
   );
 });

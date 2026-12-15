@@ -1,0 +1,142 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Static checks & unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run portfolio test suite
+        run: npm test
+
+      - name: Validate HTML markup
+        run: npx --yes html-validate@8 index.html
+
+  browser-smoke:
+    name: Playwright smoke & accessibility checks
+    runs-on: ubuntu-latest
+    needs: validate
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Playwright and axe-core (ephemeral)
+        run: |
+          npm --prefix /tmp/pw install --no-save playwright @axe-core/playwright
+          /tmp/pw/node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Run browser smoke & axe checks
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do
+            curl -sf http://127.0.0.1:4173 >/dev/null && break
+            sleep 0.25
+          done
+          NODE_PATH=/tmp/pw/node_modules node - <<'EOF'
+          const assert = require('node:assert/strict');
+          const { chromium } = require('playwright');
+          const { AxeBuilder } = require('@axe-core/playwright');
+
+          (async () => {
+            const browser = await chromium.launch();
+            const errors = [];
+            try {
+              const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+              const page = await ctx.newPage();
+              page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
+              page.on('console', (msg) => {
+                if (msg.type() === 'error') errors.push(`console.error: ${msg.text()}`);
+              });
+
+              await page.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
+              await page.click('#gateEnterBtn');
+              await page.waitForFunction(
+                () => getComputedStyle(document.getElementById('gate')).visibility === 'hidden'
+              );
+
+              // Foil card flips visually even while hovering
+              await page.hover('#cardScene');
+              await page.click('#foilFlipBtn');
+              assert.equal(await page.getAttribute('#foilFlipBtn', 'aria-pressed'), 'true');
+              const flipped = await page.$eval('#foilCard', (el) => el.classList.contains('flipped'));
+              assert.equal(flipped, true);
+
+              // Door drawer opens and closes with Escape
+              await page.click('.door-casing:first-child .door-hit');
+              await page.waitForSelector('#drawerBg.open');
+              await page.keyboard.press('Escape');
+              assert.equal(await page.$eval('#drawerBg', (el) => el.classList.contains('open')), false);
+
+              // Inquiry wizard reset clears previous note
+              await page.click('.wiz-btn:first-child');
+              await page.click('.wiz-btn:first-child');
+              await page.fill('#wNote', 'Test note');
+              await page.click('text=Reset');
+              assert.equal(await page.inputValue('#wNote'), '');
+
+              // Accessibility scan in Obsidian and Stone themes (wait past 0.35s color transition)
+              for (const theme of ['obsidian', 'stone']) {
+                if (theme === 'stone') await page.click('#themeBtn');
+                await page.waitForTimeout(500);
+                const results = await new AxeBuilder({ page })
+                  .withTags(['wcag2a', 'wcag2aa'])
+                  .analyze();
+                assert.equal(
+                  results.violations.length,
+                  0,
+                  `axe violations in ${theme}: ${JSON.stringify(results.violations.map((v) => v.id))}`
+                );
+              }
+
+              // Blocked-storage check: gate still opens without throwing
+              const blockedCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+              await blockedCtx.addInitScript(() => {
+                Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });
+                Object.defineProperty(window, 'sessionStorage', { get() { throw new Error('blocked'); } });
+              });
+              const bPage = await blockedCtx.newPage();
+              bPage.on('pageerror', (err) => errors.push(`blocked-storage pageerror: ${err.message}`));
+              await bPage.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
+              await bPage.click('#gateEnterBtn');
+              await bPage.waitForSelector('#gate.open', { state: 'attached' });
+              await blockedCtx.close();
+
+              // Mobile overflow check at 360px
+              const mCtx = await browser.newContext({ viewport: { width: 360, height: 740 } });
+              const mPage = await mCtx.newPage();
+              await mPage.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
+              await mPage.click('#gateEnterBtn');
+              await mPage.waitForSelector('#gate.open', { state: 'attached' });
+              const overflow = await mPage.evaluate(
+                () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+              );
+              assert.equal(overflow, false, 'Horizontal overflow detected at 360px viewport');
+              assert.deepEqual(errors, [], `Console/page errors: ${errors.join('; ')}`);
+            } finally {
+              await browser.close();
+            }
+          })();
+          EOF

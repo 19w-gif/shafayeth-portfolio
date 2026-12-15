@@ -87,10 +87,7 @@
 
   function renderSfxBtn() {
     sfxBtn.setAttribute('aria-pressed', String(sfxOn));
-    sfxBtn.setAttribute(
-      'aria-label',
-      sfxOn ? 'Mute UI sound effects' : 'Enable UI sound effects'
-    );
+    sfxBtn.setAttribute('aria-label', sfxOn ? 'Mute UI sound effects' : 'Enable UI sound effects');
     sfxBtn.title = sfxOn ? 'Mute UI Sounds' : 'Enable UI Sounds';
     sfxIconOn.style.display = sfxOn ? 'block' : 'none';
     sfxIconOff.style.display = sfxOn ? 'none' : 'block';
@@ -159,7 +156,10 @@
     if (skipTarget) skipTarget.focus({ preventScroll: true });
   }
 
-  if (root.getAttribute('data-gate-entered') === '1' || readStorage('session', 'sf_entered') === '1') {
+  if (
+    root.getAttribute('data-gate-entered') === '1' ||
+    readStorage('session', 'sf_entered') === '1'
+  ) {
     hideGateImmediately();
   } else {
     setBackgroundInert(true);
@@ -173,9 +173,7 @@
       gateTimer = window.setInterval(() => {
         cnt = Math.min(100, cnt + 5);
         gateCounter.textContent =
-          cnt < 100
-            ? 'PORTFOLIO ARCHIVE ' + String(cnt).padStart(3, '0')
-            : 'ARCHIVE READY 100';
+          cnt < 100 ? 'PORTFOLIO ARCHIVE ' + String(cnt).padStart(3, '0') : 'ARCHIVE READY 100';
         if (cnt >= 100) {
           window.clearInterval(gateTimer);
           gateTimer = null;

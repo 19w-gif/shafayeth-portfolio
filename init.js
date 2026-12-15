@@ -6,10 +6,7 @@
     var savedTheme = window.localStorage.getItem('sf_theme');
     if (savedTheme === 'obsidian' || savedTheme === 'stone') {
       root.setAttribute('data-theme', savedTheme);
-    } else if (
-      window.matchMedia &&
-      window.matchMedia('(prefers-color-scheme: light)').matches
-    ) {
+    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
       root.setAttribute('data-theme', 'stone');
     }
   } catch (err) {

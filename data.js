@@ -63,12 +63,7 @@
           'Trained across Corporate Finance, Investment Analysis, Bank Management, Insurance & Risk, Export-Import Financing, and Auditing & Taxation.',
           'Available January – May 2027 for compulsory full-time supervised corporate internship.',
         ],
-        tags: [
-          'CGPA 3.34',
-          '120 Credits',
-          'Corporate Finance',
-          'Excel (Basic — Building)',
-        ],
+        tags: ['CGPA 3.34', '120 Credits', 'Corporate Finance', 'Excel (Basic — Building)'],
       },
       {
         num: 'DOOR 02',
@@ -86,12 +81,7 @@
           'Secured MENTORS’ Education & Study Abroad as title sponsor, plus 6 CIU club partners and 3 media partners.',
           'Youth’s Voice & VBD Chattogram: Ramadan outreach reaching 1,000+ children, Fight Against Winter 2025, ART Exhibition at Shilpokola Academy & Futsal Tournament.',
         ],
-        tags: [
-          '32-Member Org',
-          '7 Teams',
-          'Budget & Sponsor Ops',
-          '1,000+ Outreach',
-        ],
+        tags: ['32-Member Org', '7 Teams', 'Budget & Sponsor Ops', '1,000+ Outreach'],
       },
       {
         num: 'DOOR 03',
@@ -109,12 +99,7 @@
           'Created reusable 9:16 (1080×1920) PowerPoint Morph transition kits for vertical sports & creator storytelling.',
           'Studies consumer brand consistency across digital touchpoints.',
         ],
-        tags: [
-          'Canva',
-          'PowerPoint Morph',
-          '9:16 Vertical',
-          'Sponsor Decks',
-        ],
+        tags: ['Canva', 'PowerPoint Morph', '9:16 Vertical', 'Sponsor Decks'],
       },
       {
         num: 'DOOR 04',

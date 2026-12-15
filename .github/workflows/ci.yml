@@ -25,8 +25,14 @@ jobs:
       - name: Run portfolio test suite
         run: npm test
 
+      - name: Check formatting with Prettier
+        run: npx --yes prettier@3 --check styles.css app.js data.js init.js scripts/check-links.mjs tests/portfolio.test.mjs package.json vercel.json .prettierrc.json README.md
+
       - name: Validate HTML markup
         run: npx --yes html-validate@8 index.html
+
+      - name: Check external links
+        run: npm run check:links
 
   browser-smoke:
     name: Playwright smoke & accessibility checks

@@ -372,7 +372,7 @@
         <p style="font-size:14px;color:var(--muted);margin:8px 0 14px;">Built and shipped interactive web experiences and 9:16 vertical video tools using Next.js, HTML5 Canvas, PowerPoint Morph, GitHub &amp; Vercel.</p>
         <div style="display:flex;flex-wrap:wrap;gap:10px;">
           <a href="https://efootball-div-1-creator-website-to.vercel.app" target="_blank" rel="noopener" class="cta-pill" data-cursor="VISIT">Live CTD Site ↗</a>
-          <a href="https://github.com/19w-gif/climb-the-division" target="_blank" rel="noopener" class="icon-btn">CTD GitHub Repo ↗</a>
+          <a href="https://github.com/19w-gif?tab=repositories" target="_blank" rel="noopener" class="icon-btn">GitHub Builds ↗</a>
         </div>
       </div>
     </div>
@@ -430,10 +430,13 @@
     <div class="wiz-box">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
         <div><div class="eyebrow">Direct Inquiry</div><h2 class="sec-h" style="font-size:clamp(26px,3.6vw,40px);margin-bottom:0;">Let’s start something <span class="serif-it">great.</span></h2></div>
-        <span class="mono" id="wStep" style="font-size:12px;font-weight:700;color:var(--accent);letter-spacing:0.1em;">STEP 1 OF 3</span>
+        <span class="mono" id="wStep" style="font-size:12px;font-weight:700;color:var(--accent);letter-spacing:0.1em;">STEP 1 OF 3 • PICK TOPIC</span>
       </div>
-      <p id="wQ" style="font-size:16px;color:var(--muted);">What are you looking to collaborate on?</p>
+      <p id="wQ" style="font-size:16px;color:var(--muted);">Click an option below to build a quick inquiry:</p>
       <div class="wiz-opts" id="wOpts"></div>
+      <div id="wNoteWrap" style="display:none;margin-bottom:18px;">
+        <input id="wNote" type="text" placeholder="Optional: Your name, company, or short message..." style="width:100%;max-width:560px;padding:12px 16px;border-radius:12px;border:1px solid var(--line-strong);background:var(--bg-2);color:var(--ink);font-family:inherit;font-size:14px;outline:none;" oninput="updateMailLinks()" />
+      </div>
       <div id="wAct" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;"></div>
     </div>
   </section>
@@ -621,21 +624,39 @@ function copyEmail() { navigator.clipboard?.writeText('shafayethfahim@gmail.com'
 
 const wData = { topic: '', time: '' };
 const wFlow = [
-  { q: 'What are you looking to collaborate on?', opts: ['Spring 2027 Internship', 'Corporate Finance / Brand Role', 'Design & Deck Project', 'Web / AI Collaboration'], k: 'topic' },
-  { q: 'Preferred timeline?', opts: ['Immediate', 'Jan – May 2027', 'Flexible'], k: 'time' }
+  { q: 'Click an option below to build a quick inquiry:', opts: ['Spring 2027 Internship', 'Corporate Finance / Brand Role', 'Design & Deck Project', 'Web / AI Collaboration'], k: 'topic', lbl: 'STEP 1 OF 3 • PICK TOPIC' },
+  { q: 'Preferred timeline?', opts: ['Immediate', 'Jan – May 2027', 'Flexible'], k: 'time', lbl: 'STEP 2 OF 3 • TIMELINE' }
 ];
 let wStep = 0;
+function buildMailUrls() {
+  const note = (document.getElementById('wNote')?.value || '').trim();
+  const sub = encodeURIComponent(`${wData.topic} (${wData.time})`);
+  const extra = note ? `\n\nNote from visitor: ${note}` : '';
+  const bod = encodeURIComponent(`Hi Shafayeth,\n\nI explored your portfolio and would like to discuss ${wData.topic} (Timeline: ${wData.time}).${extra}`);
+  return {
+    gmail: `https://mail.google.com/mail/?view=cm&fs=1&to=shafayethfahim@gmail.com&su=${sub}&body=${bod}`,
+    mailto: `mailto:shafayethfahim@gmail.com?subject=${sub}&body=${bod}`
+  };
+}
+function updateMailLinks() {
+  const urls = buildMailUrls();
+  const gBtn = document.getElementById('gmailDraftBtn');
+  const mBtn = document.getElementById('mailtoDraftBtn');
+  if (gBtn) gBtn.href = urls.gmail;
+  if (mBtn) mBtn.href = urls.mailto;
+}
 function renderW() {
-  const sEl = document.getElementById('wStep'), qEl = document.getElementById('wQ'), oEl = document.getElementById('wOpts'), aEl = document.getElementById('wAct');
+  const sEl = document.getElementById('wStep'), qEl = document.getElementById('wQ'), oEl = document.getElementById('wOpts'), aEl = document.getElementById('wAct'), nWrap = document.getElementById('wNoteWrap');
   if (wStep < wFlow.length) {
-    const cur = wFlow[wStep]; sEl.textContent = `STEP ${wStep + 1} OF 3`; qEl.textContent = cur.q;
+    const cur = wFlow[wStep]; sEl.textContent = cur.lbl; qEl.textContent = cur.q;
+    nWrap.style.display = 'none';
     oEl.innerHTML = cur.opts.map(o => `<button class="wiz-btn" onclick="pickW('${cur.k}','${o}')">${o}</button>`).join('');
     aEl.innerHTML = wStep > 0 ? `<button class="icon-btn" onclick="wStep--;renderW()">← Back</button>` : '';
   } else {
-    sEl.textContent = 'STEP 3 OF 3 • READY'; qEl.textContent = `Selected: ${wData.topic} • ${wData.time}`; oEl.innerHTML = '';
-    const sub = encodeURIComponent(`${wData.topic} (${wData.time})`);
-    const bod = encodeURIComponent(`Hi Shafayeth,\n\nI explored your portfolio and would like to discuss ${wData.topic} (Timeline: ${wData.time}).`);
-    aEl.innerHTML = `<a class="cta-pill" style="height:42px;padding:0 22px;" href="mailto:shafayethfahim@gmail.com?subject=${sub}&body=${bod}">Open Email Draft →</a><button class="icon-btn" style="height:42px;padding:0 18px;" onclick="copyEmail()">Copy Email</button><button class="icon-btn" style="height:42px;padding:0 18px;" onclick="wStep=0;renderW()">Reset</button>`;
+    sEl.textContent = 'STEP 3 OF 3 • READY TO SEND'; qEl.textContent = `Selected: ${wData.topic} • ${wData.time}`; oEl.innerHTML = '';
+    nWrap.style.display = 'block';
+    const urls = buildMailUrls();
+    aEl.innerHTML = `<a id="gmailDraftBtn" target="_blank" rel="noopener" class="cta-pill" style="height:42px;padding:0 22px;" href="${urls.gmail}">Open in Gmail ↗</a><a id="mailtoDraftBtn" class="icon-btn" style="height:42px;padding:0 18px;" href="${urls.mailto}">Email App →</a><button class="icon-btn" style="height:42px;padding:0 18px;" onclick="copyEmail()">Copy Email</button><button class="icon-btn" style="height:42px;padding:0 18px;" onclick="wStep=0;renderW()">Reset</button>`;
   }
 }
 function pickW(k, v) { playTick(600, 0.03); wData[k] = v; wStep++; renderW(); }

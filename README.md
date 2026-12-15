@@ -31,6 +31,8 @@ Interactive, zero-build static portfolio built for **Md Shafayeth Ullah (Shafaye
 │   ├── og-image.jpg        # 1200×630 Open Graph / Twitter preview card
 │   ├── favicon.svg         # Vector monogram favicon
 │   └── apple-touch-icon.png
+├── scripts/
+│   └── check-links.mjs     # Zero-dependency external link checker
 ├── tests/
 │   └── portfolio.test.mjs  # Zero-dependency Node test suite
 ├── .github/workflows/ci.yml
@@ -74,7 +76,7 @@ npm test
 - `vercel.json` security and caching headers
 - `robots.txt`, `sitemap.xml`, and downloadable `assets/Md-Shafayeth-Ullah-CV.pdf` integrity
 
-GitHub Actions (`.github/workflows/ci.yml`) additionally runs Prettier formatting checks, `html-validate`, `lychee` link checking, and Playwright + `axe-core` browser smoke checks on pushes and pull requests to `main`.
+GitHub Actions (`.github/workflows/ci.yml`) additionally runs Prettier formatting checks, `html-validate`, `npm run check:links`, and Playwright + `axe-core` browser smoke checks on pushes and pull requests to `main`.
 
 ## Deployment
 

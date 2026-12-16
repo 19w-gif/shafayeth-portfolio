@@ -50,4 +50,4 @@ Use the best available source files and references first. Avoid unnecessary back
 
 ## Agent handoff
 
-Any agent, assistant, or collaborator asked to make a future deliverable should read this file plus `CLIMB_THE_DIVISION_BRAND_PLAYBOOK.md`, the current user request, and the relevant source assets before starting. This file is committed with the project so it can travel with the GitHub repository. It does **not** automatically configure or synchronize a separate Agent-to-Agent (A2A) engine or email system; that system's repository/configuration or a confirmed integration is needed for an external handoff.
+Any agent, assistant, or collaborator asked to make a future deliverable should read the root `AGENTS.md`, this file, `training/README.md`, the current user request, and relevant source assets before starting. A separate brand playbook may be used only when it is available in the active project context. These repository files provide portable instructions and evaluation criteria; they do **not** automatically configure or synchronize a separate Agent-to-Agent (A2A) runtime or email system.

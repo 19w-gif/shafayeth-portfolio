@@ -344,7 +344,31 @@ test('creative direction preserves supplied references and quality constraints',
   }
   assert.match(brief, /When the user says “top notch”/);
   assert.match(brief, /106 CF/);
-  assert.match(brief, /does \*\*not\*\* automatically configure or synchronize/);
+  assert.match(brief, /do \*\*not\*\* automatically configure or synchronize/);
+});
+
+test('agent retrieval pack and creative evaluation cases are complete', () => {
+  const instructions = read('AGENTS.md');
+  const trainingGuide = read('training/README.md');
+  const cases = read('training/creative_eval.jsonl')
+    .trim()
+    .split(/\r?\n/)
+    .map((line) => JSON.parse(line));
+
+  assert.match(instructions, /brand-kit\/CREATIVE_DIRECTION\.md/);
+  assert.match(instructions, /106 CF/);
+  assert.match(trainingGuide, /model weights/);
+  assert.match(trainingGuide, /held-out set/);
+  assert.ok(cases.length >= 5, 'Keep a useful minimum smoke-evaluation set');
+  assert.equal(
+    new Set(cases.map((item) => item.id)).size,
+    cases.length,
+    'Evaluation case IDs must be unique'
+  );
+  for (const item of cases) {
+    assert.ok(item.task_type && item.prompt && item.source_of_truth, `Incomplete case ${item.id}`);
+    assert.ok(item.pass_criteria.length >= 3, `Too few evaluation criteria for ${item.id}`);
+  }
 });
 
 test('SEO files and downloadable PDF resume are present and valid', () => {

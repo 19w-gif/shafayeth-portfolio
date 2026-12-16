@@ -1,0 +1,32 @@
+# Creative agent knowledge and evaluation pack
+
+## What this is
+
+A versioned, retrievable instruction pack plus a small evaluation set for creative assistant/agent work. It makes the supplied preferences portable with the repository and gives a future runtime an explicit source to load. It is **not** model weights, a fine-tuning dataset, or proof that any external agent automatically reads these files. No model has been fine-tuned or benchmarked here.
+
+## Runtime context to load
+
+For a creative or video task, assemble context in this order:
+
+1. `AGENTS.md` — repo-level operating rules.
+2. `brand-kit/CREATIVE_DIRECTION.md` — references, quality bar, source-verification notes, and project constraints.
+3. The current project brief and only the source assets relevant to that task.
+4. The matching cases in `creative_eval.jsonl` as checks before delivery.
+
+A runtime with retrieval can index these small text files and retrieve by task type (video, website, portfolio, accessibility, or delivery QA). Keep the files as the source of truth; do not bake inaccessible URLs or unverified interpretations into model memory. If the agent platform cannot load repo files, install these instructions in its system/developer prompt or its approved knowledge store. Do not put secrets or personal identifiers in this pack.
+
+## Evaluation set
+
+`creative_eval.jsonl` contains scenarios and observable pass criteria. It is a **behavioral evaluation set**, not positive/negative examples for training. The current cases are only a smoke suite; add owner-reviewed holdout cases before treating scores as representative. An evaluator should record the prompt version, runtime/model, date, raw output, each criterion pass/fail, and any unresolved uncertainty. Do not self-report a score as independent validation.
+
+## When actual fine-tuning may be worthwhile
+
+Start with retrieval + instructions because the desired behavior is a changing creative brief and explicit constraints. Fine-tuning may be worth a pilot only if a named model/runtime exists and repeated evaluations show the instructions are insufficient. First curate a set of owner-authorized tasks paired with the owner's approved ideal responses; include varied website/video/copy tasks, edge cases, rejected outputs with reasons, and explicit permissions for every training asset. Keep a held-out set that is never used for training. Never use the supplied creators' videos as training media unless the user has rights/permission; use high-level written principles instead. Compare the tuned model against the same baseline and holdout set before deployment, and roll back if constraint-following, truthfulness, originality, or task performance regresses.
+
+## Current blockers for a real training/deployment run
+
+- No fine-tuning provider/model, deployed A2A runtime, or training endpoint has been identified in this repository or connected project inventory.
+- The Facebook reference was inaccessible in review (HTTP 403); no visual conclusions may be drawn from it.
+- The references do not constitute owner-approved prompt/ideal-answer training pairs. No weights or dataset were created from them.
+
+To move from this pack to a real model run, identify the actual engine/provider and provide or select a set of user-owned, approved examples and a test/holdout set. Never paste API keys into chat or source control; configure them in the provider's secure settings.

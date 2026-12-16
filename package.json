@@ -13,9 +13,11 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test tests/portfolio.test.mjs",
+    "test": "node --test tests/*.test.mjs",
     "prepare:sft": "node scripts/prepare-sft.mjs",
     "creative:prompt": "node scripts/build-creative-prompt.mjs",
+    "creative:agent": "node scripts/build-creative-prompt.mjs",
+    "fine-tune:azure": "node scripts/azure-finetune.mjs",
     "check:links": "node scripts/check-links.mjs",
     "serve": "python3 -m http.server 4173 --bind 0.0.0.0"
   }

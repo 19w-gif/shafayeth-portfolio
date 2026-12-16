@@ -31,8 +31,11 @@ jobs:
       - name: Smoke-test provider-independent creative prompt assembly
         run: npm run creative:prompt -- --type video_edit --task "Prepare a new Climb The Division edit"
 
+      - name: Smoke-test fine-tuning CLI help without credentials or side effects
+        run: npm run fine-tune:azure -- --help
+
       - name: Check formatting with Prettier
-        run: npx --yes prettier@3 --check styles.css app.js data.js init.js scripts/check-links.mjs scripts/prepare-sft.mjs scripts/build-creative-prompt.mjs tests/portfolio.test.mjs package.json vercel.json .prettierrc.json README.md AGENTS.md brand-kit/CREATIVE_DIRECTION.md training/README.md
+        run: npx --yes prettier@3 --check styles.css app.js data.js init.js scripts/check-links.mjs scripts/prepare-sft.mjs scripts/build-creative-prompt.mjs scripts/azure-finetune.mjs lib/creative-prompt.mjs api/creative-agent.mjs tests/portfolio.test.mjs tests/creative-agent.test.mjs package.json vercel.json .prettierrc.json README.md AGENTS.md brand-kit/CREATIVE_DIRECTION.md training/README.md
 
       - name: Validate HTML markup
         run: npx --yes html-validate@8 index.html

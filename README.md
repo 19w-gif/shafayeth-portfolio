@@ -13,7 +13,7 @@ Interactive, zero-build static portfolio built for **Md Shafayeth Ullah (Shafaye
 - **Direct inquiry builder:** Three-step inquiry wizard generating Gmail compose and `mailto:` drafts without a backend, plus honest async clipboard copy feedback.
 - **Performance & security:** Zero build step, optimized WebP/JPEG imagery, downloadable single-page PDF resume, social preview metadata (`og:image`, Twitter card, canonical, JSON-LD, `robots.txt`, `sitemap.xml`), and strict CSP/security headers via `vercel.json`.
 - **Creator project case study:** A polished Climb The Division feature with an optimized 9:16 cover, a reliable primary Drive watch link, a clearly qualified Facebook alternative, and production specs for the 106 CF Adriano edit.
-- **Creative-agent handoff pack:** [Reference-led creative direction](brand-kit/CREATIVE_DIRECTION.md), root [agent instructions](AGENTS.md), a provider-independent local [prompt assembler](scripts/build-creative-prompt.mjs), and a [versioned evaluation set](training/README.md). It retrieves the right context and checks outputs without an API key; it does not itself generate answers or fine-tune a model.
+- **Creative-agent runtime & training:** An authenticated, text-only [Azure OpenAI serverless endpoint](api/creative-agent.mjs) assembles the repo's task-specific instructions and checks before inference. An explicit, review-gated Azure fine-tuning CLI is available after owner-approved examples exist. GitHub Models has been retired; GitHub remains the code host, while Azure AI Foundry is the documented migration path. Runtime and fine-tuning are disabled until credentials, deployment, and approved data are configured. See [setup and safety details](training/README.md).
 
 ## Featured Creator Project
 
@@ -48,15 +48,21 @@ A 9:16 match-highlight edit built around the **106 CF** in-game card. The final 
 ├── brand-kit/
 │   └── CREATIVE_DIRECTION.md  # Supplied references, quality bar, and creative constraints
 ├── training/
-│   ├── README.md              # Retrieval, eval, and fine-tuning review workflow
-│   ├── creative_eval.jsonl    # Smoke scenarios with observable pass criteria
+│   ├── README.md              # Runtime setup, evaluation, and fine-tuning safeguards
+│   ├── creative_eval.jsonl    # Scenarios with observable pass criteria
 │   └── sft_drafts.jsonl       # Assistant-authored candidate pairs, pending owner review
+├── api/
+│   └── creative-agent.mjs     # Authenticated Vercel serverless inference endpoint
+├── lib/
+│   └── creative-prompt.mjs    # Shared context assembly and task-specific quality gates
 ├── scripts/
-│   ├── build-creative-prompt.mjs # Local retrieval/context assembly for external model handoff
-│   ├── check-links.mjs     # Zero-dependency external link checker
-│   └── prepare-sft.mjs     # Validates and exports only owner-approved training pairs
+│   ├── build-creative-prompt.mjs # Local prompt handoff, no model call
+│   ├── azure-finetune.mjs     # Explicit, review-gated Azure fine-tune submission
+│   ├── check-links.mjs        # Zero-dependency external link checker
+│   └── prepare-sft.mjs        # Validates and exports only approved training pairs
 ├── tests/
-│   └── portfolio.test.mjs  # Zero-dependency Node test suite
+│   ├── portfolio.test.mjs     # Portfolio regression suite
+│   └── creative-agent.test.mjs # Runtime security and provider-adapter tests
 ├── .github/workflows/ci.yml
 ├── vercel.json             # Clean URLs, security headers, asset caching
 └── package.json

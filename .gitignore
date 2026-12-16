@@ -6,3 +6,4 @@ Thumbs.db
 coverage/
 playwright-report/
 test-results/
+/training/approved-training.jsonl

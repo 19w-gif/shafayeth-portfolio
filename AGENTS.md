@@ -1,6 +1,6 @@
 # Repository agent instructions
 
-Before creative, video, design, or portfolio work, read `brand-kit/CREATIVE_DIRECTION.md` and `training/README.md`. For a provider-independent handoff, assemble the matching context with `npm run creative:prompt -- --type <task-type> --task "..."`. Treat the current user request and repository assets as authoritative; use the relevant evaluation cases in `training/creative_eval.jsonl` as quality gates.
+Before creative, video, design, or portfolio work, read `brand-kit/CREATIVE_DIRECTION.md`. For model/runtime/training work, also read `training/README.md`. For a provider-independent handoff, assemble the matching context with `npm run creative:prompt -- --type <task-type> --task "..."`. Treat the current user request and repository assets as authoritative; use the relevant evaluation cases in `training/creative_eval.jsonl` as quality gates.
 
 ## Operating rules
 
@@ -10,4 +10,4 @@ Before creative, video, design, or portfolio work, read `brand-kit/CREATIVE_DIRE
 - Keep claims, gameplay results, metrics, rights, and export properties evidence-based. Never promise views, virality, or perfection.
 - Check mobile readability, accessibility, keyboard behavior, reduced-motion support, spelling, links, crops, and the complete video/audio export when applicable.
 - Run the relevant tests and validators. Report what actually passed and disclose anything unverified.
-- The repository brief and Drive prompt are knowledge/instructions, not model training. Do not claim fine-tuning or live-engine integration unless a real training run or integration has been verified.
+- The repository brief and Drive prompt are knowledge/instructions, not model training. The optional authenticated `/api/creative-agent` endpoint uses a configured Azure OpenAI deployment; it is not a GitHub-hosted model. Do not claim fine-tuning until a real Azure job completes, or claim an API response passed checks unless reviewed.

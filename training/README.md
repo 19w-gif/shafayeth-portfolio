@@ -1,45 +1,64 @@
-# Creative agent knowledge and evaluation pack
+# Creative agent knowledge, runtime, and fine-tuning
 
-## What this is
+## What this repository provides
 
-A versioned, retrievable instruction pack plus a small evaluation set for creative assistant/agent work. It makes the supplied preferences portable with the repository and gives a future runtime an explicit source to load. It is **not** model weights, a fine-tuning dataset, or proof that any external agent automatically reads these files. No model has been fine-tuned or benchmarked here.
+The versioned instruction pack and evaluation cases are the source of truth for the Climb The Division creative assistant. The local prompt assembler and hosted endpoint load relevant instructions and checks on each task; they are not model weights and do not claim that a response has passed those checks.
 
-## Runtime context to load
+## GitHub is the repo host, not the model provider
 
-For a creative or video task, assemble context in this order:
+GitHub Models has been retired. GitHub's current documentation directs projects needing AI model access to Azure AI Foundry; GitHub Copilot services are separate and do not provide this project's general-purpose model API or fine-tuning endpoint. See the [GitHub Models retirement notice](https://docs.github.com/en/github-models/quickstart).
 
-1. `AGENTS.md` — repo-level operating rules.
-2. `brand-kit/CREATIVE_DIRECTION.md` — references, quality bar, source-verification notes, and project constraints.
-3. The current project brief and only the source assets relevant to that task.
-4. The matching cases in `creative_eval.jsonl` as checks before delivery.
+This repository therefore uses Azure OpenAI's OpenAI-compatible chat-completions API for a real text-agent runtime, and Azure OpenAI fine-tuning APIs for an explicitly user-triggered training pilot. This is a practical GitHub-recommended migration path, not a claim that GitHub itself hosts or trains the model. Verify your Azure model, region, quota, pricing, and fine-tuning eligibility before configuration.
 
-For an immediate provider-independent handoff, run `npm run creative:prompt -- --type video_edit --task "Describe the task here"`. Supported types: `video_edit`, `reference_review`, `website_design`, `agent_training`, and `general`. The command reads the relevant source files and quality gates, then prints a complete prompt bundle to standard output. Copy that bundle into the system/developer context of the model you choose. It makes no network calls, uses no API key, and does not generate the model's answer.
+## Live text-agent runtime
 
-A future runtime with retrieval can index these small text files and retrieve by task type. Keep the files as the source of truth; do not bake inaccessible URLs or unverified interpretations into model memory. If the agent platform cannot load repo files, use the prompt builder or install these instructions in its approved knowledge store. Do not put secrets or personal identifiers in this pack.
+The Vercel serverless endpoint is `POST /api/creative-agent`. It accepts only `type` and `task`, loads repo instructions and matching quality checks, and sends system and user messages separately to the configured Azure deployment. It is intentionally text-only: it does not edit video, access links, browse sources, or execute tools.
 
-## Evaluation set
+Set these in Vercel's **encrypted/sensitive** project environment settings (or a secure local environment):
 
-`creative_eval.jsonl` contains scenarios and observable pass criteria. It is a **behavioral evaluation set**, not positive/negative examples for training. The current cases are only a smoke suite; add owner-reviewed holdout cases before treating scores as representative. An evaluator should record the prompt version, runtime/model, date, raw output, each criterion pass/fail, and any unresolved uncertainty. Do not self-report a score as independent validation.
+- `AZURE_OPENAI_ENDPOINT` — Azure resource root, such as `https://YOUR-RESOURCE.openai.azure.com`.
+- `AZURE_OPENAI_API_KEY` — resource API key. Do not commit, log, or send it in chat.
+- `AZURE_OPENAI_DEPLOYMENT` — the exact chat-model deployment name in your Azure resource.
+- `CREATIVE_AGENT_ACCESS_TOKEN` — a random secret of at least 32 characters, used as a bearer token for the endpoint. Create/store it directly in a secure secret manager; do not put it in browser JavaScript or a public page.
 
-## Fine-tuning draft workflow
+The endpoint is disabled until all four values are configured. It restricts requests to authenticated POST JSON, limits task/body size and output tokens, allows only Azure endpoint hostnames, applies a 30-second upstream timeout, returns generic upstream errors, and disables caching. Keep this private endpoint behind the access token; configure provider usage limits and monitor costs in Azure. Rotating the access token immediately revokes the previous one.
 
-`sft_drafts.jsonl` contains assistant-authored bootstrap pairs derived from the owner's explicit constraints. Every record is marked `review_status: "draft"`; these targets are not owner-approved and must not be used for training until the owner reviews them. The pack intentionally does not silently turn draft advice into model training data.
+Example request from a trusted local machine (never paste a real key into shell history on a shared machine):
 
-- Validate and count: `npm run prepare:sft`
-- After owner review, change only approved records to `review_status: "approved"`.
-- Export the approved messages: `npm run prepare:sft -- --export training/out.jsonl`
-- The exporter strips internal IDs and notes, refuses an empty approved set, and never overwrites an existing file. Validate the resulting JSONL with the selected provider before training.
+```sh
+curl -sS https://YOUR-VERCEL-DOMAIN/api/creative-agent \
+  -H "Authorization: Bearer $CREATIVE_AGENT_ACCESS_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"type":"video_edit","task":"Plan a new Adriano Climb The Division edit."}'
+```
 
-These are a small bootstrap set for a **text creative assistant**, not data to train a video-generation model. Keep evaluation/holdout prompts separate from training examples.
+Supported task types: `video_edit`, `reference_review`, `website_design`, `agent_training`, and `general`. For a local prompt handoff without a model call, run `npm run creative:prompt -- --type video_edit --task "Describe the task here"`.
 
-## When actual fine-tuning may be worthwhile
+## Review-gated fine-tuning
 
-Start with retrieval + instructions because the desired behavior is a changing creative brief and explicit constraints. Fine-tuning may be worth a pilot only if a named model/runtime exists and repeated evaluations show the instructions are insufficient. First curate a set of owner-authorized tasks paired with the owner's approved ideal responses; include varied website/video/copy tasks, edge cases, rejected outputs with reasons, and explicit permissions for every training asset. Keep a held-out set that is never used for training. Never use the supplied creators' videos as training media unless the user has rights/permission; use high-level written principles instead. Compare the tuned model against the same baseline and holdout set before deployment, and roll back if constraint-following, truthfulness, originality, or task performance regresses.
+`training/sft_drafts.jsonl` currently contains **four draft examples and zero owner-approved examples**. They are not eligible for training. The currently listed project references do not constitute owner-approved ideal answers, and inaccessible social content must not be guessed or used as training data.
 
-## Current blockers for a real training/deployment run
+When at least ten diverse, owner-reviewed and rights-cleared examples have been approved—and a separate held-out set/evaluation is ready—export only approved pairs:
 
-- No fine-tuning provider/model, deployed A2A runtime, or training endpoint has been identified in this repository or connected project inventory.
-- The Facebook reference was inaccessible in review (HTTP 403); no visual conclusions may be drawn from it.
-- The references do not constitute owner-approved prompt/ideal-answer training pairs. No weights or dataset were created from them.
+```sh
+npm run prepare:sft -- --export training/approved-training.jsonl
+npm run fine-tune:azure -- --file training/approved-training.jsonl
+```
 
-To move from this pack to a real model run, identify the actual engine/provider and provide or select a set of user-owned, approved examples and a test/holdout set. Never paste API keys into chat or source control; configure them in the provider's secure settings.
+The second command validates locally and is a dry run; it uploads nothing. Azure minimums and eligible models can change, so ten is only this repo's minimum pilot safeguard, not a guarantee of provider acceptance. Keep validation/holdout records separate from training data.
+
+Only after checking the active model/region's availability, pricing, data rights, and provider requirements, explicitly submit a training job:
+
+```sh
+npm run fine-tune:azure -- --file training/approved-training.jsonl \
+  --base-model YOUR-AZURE-SUPPORTED-BASE-MODEL \
+  --submit --confirm-reviewed-approved-data --confirm-provider-costs
+```
+
+Before running, set `AZURE_OPENAI_ENDPOINT` and load `AZURE_OPENAI_API_KEY` from your local secret manager into the process environment. Never put a real key in shell history, source control, or chat. Submission sends the selected JSONL to Azure and can incur provider charges. The command requires explicit acknowledgements, uploads the file, creates a two-epoch fine-tuning job, and reports its ID. It does not deploy the result or change the live runtime. Verify job status, inspect the trained model, compare the tuned model to the same untuned baseline on a held-out evaluation set, and only then make a separately reviewed deployment decision. Never train on unlicensed video, private user content without authorization, or draft assistant responses.
+
+## Evaluation and rollout
+
+`creative_eval.jsonl` contains behavioral checks, not training targets. Add owner-reviewed cases and keep holdout prompts/answers separate. Record provider, model/deployment, prompt revision, date, raw output, and each criterion's observed pass/fail. The API includes checks in its response but cannot independently verify that the model obeyed them.
+
+For every release, run `npm test`, `npm run prepare:sft`, Prettier, and the HTML validator. Never claim fine-tuning until Azure confirms a completed job; never claim a response passed unless the output was actually reviewed against the checks.

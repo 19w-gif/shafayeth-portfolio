@@ -22,6 +22,19 @@
       availability: 'Open for Spring 2027 Internship',
     },
 
+    featuredBuild: {
+      brand: 'Climb The Division',
+      title: 'Adriano — Episode 03',
+      rating: '106 CF',
+      format: '1080×1920 · 30 fps',
+      runtime: '23.5 seconds',
+      moments: '7 match moments',
+      audio: '48 kHz AAC · score + transition design',
+      image: 'assets/projects/climb-the-division-adriano-ep03.webp',
+      facebookUrl: 'https://www.facebook.com/share/v/1JqSGAk11N/',
+      liveUrl: 'https://efootball-div-1-creator-website-to.vercel.app',
+    },
+
     courses: {
       finance: [
         'Corporate Finance',

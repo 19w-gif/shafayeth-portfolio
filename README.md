@@ -11,7 +11,18 @@ Interactive, zero-build static portfolio built for **Md Shafayeth Ullah (Shafaye
 - **Editorial dual themes:** Dark **Obsidian** and light **Stone** palettes with persisted theme preference, `prefers-color-scheme` detection, and WCAG AA contrast across every surface (including dark door cavities and the foil card).
 - **Accessible interactions:** Keyboard-operable 3D skill doors, focus-trapped dossier drawer and printable CV modal, separated tilt/flip 3D credential card, progressive scroll reveals, `prefers-reduced-motion` support, and opt-in UI sound effects.
 - **Direct inquiry builder:** Three-step inquiry wizard generating Gmail compose and `mailto:` drafts without a backend, plus honest async clipboard copy feedback.
-- **Performance & security:** Zero build step, deduplicated WebP/JPEG portrait assets, downloadable single-page PDF resume, social preview metadata (`og:image`, Twitter card, canonical, JSON-LD, `robots.txt`, `sitemap.xml`), and strict CSP/security headers via `vercel.json`.
+- **Performance & security:** Zero build step, optimized WebP/JPEG imagery, downloadable single-page PDF resume, social preview metadata (`og:image`, Twitter card, canonical, JSON-LD, `robots.txt`, `sitemap.xml`), and strict CSP/security headers via `vercel.json`.
+- **Creator project case study:** A polished Climb The Division feature with an optimized 9:16 cover, Facebook source-video link, and clearly labeled production specs for the 106 CF Adriano edit.
+
+## Featured Creator Project
+
+### Climb The Division — Adriano, Episode 03
+
+A 9:16 match-highlight edit built around the **106 CF** in-game card. The final cut runs 23.5 seconds at 1080×1920/30 fps, with seven match moments, a clean goal frame, and transitions/sound effects shaped to the edit. The supplied source clip is linked below; availability may depend on Facebook access settings.
+
+[![Watch Climb The Division — Adriano Episode 03](assets/projects/adriano-episode-03-preview.webp)](https://www.facebook.com/share/v/1JqSGAk11N/)
+
+[Open the source video on Facebook ↗](https://www.facebook.com/share/v/1JqSGAk11N/) · [Explore Climb The Division ↗](https://efootball-div-1-creator-website-to.vercel.app)
 
 ## Project Structure
 
@@ -29,6 +40,7 @@ Interactive, zero-build static portfolio built for **Md Shafayeth Ullah (Shafaye
 │   ├── portrait.webp       # Optimized portrait (modern browsers)
 │   ├── portrait.jpg        # Optimized JPEG fallback
 │   ├── og-image.jpg        # 1200×630 Open Graph / Twitter preview card
+│   ├── projects/            # Optimized Climb The Division case-study cover
 │   ├── favicon.svg         # Vector monogram favicon
 │   └── apple-touch-icon.png
 ├── scripts/

@@ -9,6 +9,8 @@ const SKIP_PATTERNS = [
   /^https:\/\/fonts\.(?:googleapis|gstatic)\.com\/?$/i,
   /^https:\/\/schema\.org\/?$/i,
   /^https:\/\/(?:www\.)?linkedin\.com\//i,
+  // Facebook share URLs require session/browser redirects and commonly reject automated probes.
+  /^https:\/\/(?:www\.)?facebook\.com\/share\/v\//i,
 ];
 
 const urls = new Set();

@@ -246,6 +246,20 @@ test('PORTFOLIO_DATA stays in sync with static HTML and avoids known copy drift'
   assert.match(readme, /former/i, 'README.md should note former Campus Director status');
 });
 
+test('featured Climb The Division case study links to the supplied source and ships an optimized cover', () => {
+  const { featuredBuild } = loadPortfolioData();
+  assert.equal(featuredBuild.brand, 'Climb The Division');
+  assert.equal(featuredBuild.rating, '106 CF');
+  assert.equal(featuredBuild.format, '1080×1920 · 30 fps');
+  assert.equal(featuredBuild.runtime, '23.5 seconds');
+  assert.equal(featuredBuild.moments, '7 match moments');
+  assert.match(featuredBuild.facebookUrl, /^https:\/\/www\.facebook\.com\/share\/v\//);
+  assert.ok(fs.existsSync(path.join(ROOT, featuredBuild.image)));
+  assert.match(html, /Open Facebook video/);
+  assert.match(html, /Climb The Division/);
+  assert.match(html, /name-free goal frame/);
+});
+
 test('both obsidian and stone themes satisfy WCAG AA (>= 4.5:1) contrast requirements', () => {
   const obsidian = extractThemeVars("[data-theme='obsidian']");
   const stone = extractThemeVars("[data-theme='stone']");

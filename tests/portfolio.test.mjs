@@ -256,9 +256,10 @@ test('featured Climb The Division case study links to the supplied source and sh
   assert.match(featuredBuild.videoUrl, /^https:\/\/drive\.google\.com\/file\/d\//);
   assert.match(featuredBuild.facebookUrl, /^https:\/\/www\.facebook\.com\/share\/v\//);
   assert.ok(fs.existsSync(path.join(ROOT, featuredBuild.image)));
-  assert.match(html, /Watch final edit/);
-  assert.match(html, /Facebook reference \(access may vary\)/);
-  assert.match(readme, /Watch the finished edit/);
+  assert.match(html, /Watch on Facebook/);
+  assert.match(html, /Direct video on Drive/);
+  assert.match(readme, /Watch on Facebook/);
+  assert.match(readme, /Direct video on Drive/);
   assert.match(html, /Climb The Division/);
   assert.match(html, /name-free goal frame/);
 });

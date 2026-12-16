@@ -295,6 +295,7 @@ test('both obsidian and stone themes satisfy WCAG AA (>= 4.5:1) contrast require
 
 test('styles.css includes reduced-motion, print cleanup, desktop mob-nav guard, and clip overflow', () => {
   assert.match(css, /@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)/);
+  assert.match(css, /\.col-12\s*\{\s*grid-column:\s*span 12;/);
   assert.match(css, /body::before\s*\{\s*display:\s*none\s*!important;/);
   assert.match(css, /@media\s*\(\s*min-width:\s*821px\s*\)/);
   assert.match(css, /overflow-x:\s*clip;/);

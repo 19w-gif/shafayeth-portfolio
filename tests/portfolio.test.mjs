@@ -338,6 +338,7 @@ test('creative direction preserves supplied references and quality constraints',
     'Dew7qV-M5lN',
     'DewmsCTtljp',
     'Dfh6DZ3xe5Z',
+    '1EGcgd5Sdn',
   ]) {
     assert.ok(brief.includes(reelId), `Missing supplied reference ${reelId}`);
   }

@@ -4,7 +4,7 @@ This is the persistent creative brief for future video, website, portfolio, and 
 
 ## Reference library supplied by Shafayeth
 
-These Instagram Reels were supplied as creative references. Their links are retained in clean, shareable form (tracking query strings removed). They are inspiration, not assets to copy. The page text/metadata was inspectable, but full visual playback was not independently verified in this workspace; review the actual reels before making frame-specific claims.
+These Instagram Reels and one Facebook Reel were supplied as creative references. Their links are retained in clean, shareable form (tracking query strings removed where applicable). They are inspiration, not assets to copy. Instagram page text/metadata was inspectable, but full visual playback was not independently verified; the Facebook link returned HTTP 403, so its content could not be inspected here. Review the actual reels before making frame-specific claims.
 
 1. [Damisetti Shamyalohitha — cursor-following 3D dot portrait reveal](https://www.instagram.com/reel/DfSNfcsIAlG/)
 2. [Rishi Thakor — custom website / design work](https://www.instagram.com/reel/DfOlH9biEBI/)
@@ -14,6 +14,7 @@ These Instagram Reels were supplied as creative references. Their links are reta
 6. [E — Snug concept-store website showcase](https://www.instagram.com/reel/Dew7qV-M5lN/)
 7. [Textura — craft, taste, motion and purposeful design decisions](https://www.instagram.com/reel/DewmsCTtljp/)
 8. [Omnya Lab — interactive, scroll-led client presentation](https://www.instagram.com/reel/Dfh6DZ3xe5Z/)
+9. [Facebook Reel supplied by the owner — visual content not verified (HTTP 403)](https://www.facebook.com/share/r/1EGcgd5Sdn/)
 
 ## What to take from the references
 

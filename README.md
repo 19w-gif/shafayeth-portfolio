@@ -20,9 +20,9 @@ Interactive, zero-build static portfolio built for **Md Shafayeth Ullah (Shafaye
 
 A 9:16 match-highlight edit built around the **106 CF** in-game card. The final cut runs 23.5 seconds at 1080×1920/30 fps, with seven match moments, a clean goal frame, and transitions/sound effects shaped to the edit.
 
-[![Watch Climb The Division — Adriano Episode 03](assets/projects/adriano-episode-03-preview.webp)](https://www.facebook.com/share/v/1JqSGAk11N/)
+[![Watch Climb The Division — Adriano Episode 03](assets/projects/adriano-episode-03-preview.webp)](https://drive.google.com/file/d/1v6CWLOhUnNUZ10uVmv37HRZBnSxVqmT0/view?usp=drivesdk)
 
-[Watch on Facebook ↗](https://www.facebook.com/share/v/1JqSGAk11N/) · [Direct video on Drive ↗](https://drive.google.com/file/d/1v6CWLOhUnNUZ10uVmv37HRZBnSxVqmT0/view?usp=drivesdk)
+[Watch the edit on Drive ↗](https://drive.google.com/file/d/1v6CWLOhUnNUZ10uVmv37HRZBnSxVqmT0/view?usp=drivesdk) · [Facebook post (access may vary) ↗](https://www.facebook.com/share/v/1JqSGAk11N/)
 
 ## Project Structure
 

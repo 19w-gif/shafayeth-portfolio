@@ -403,6 +403,23 @@ test('agent retrieval pack and creative evaluation cases are complete', () => {
   assert.notEqual(exportAttempt.status, 0, 'Unapproved drafts must never export for training');
   assert.match(exportAttempt.stderr, /No approved examples/);
   assert.ok(!fs.existsSync(path.join(ROOT, 'training/unapproved-test-export.jsonl')));
+
+  const promptBundle = spawnSync(
+    process.execPath,
+    [
+      path.join(ROOT, 'scripts/build-creative-prompt.mjs'),
+      '--type',
+      'video_edit',
+      '--task',
+      'Prepare a new Climb The Division edit',
+    ],
+    { encoding: 'utf8' }
+  );
+  assert.equal(promptBundle.status, 0, promptBundle.stderr);
+  assert.match(promptBundle.stdout, /Prepare a new Climb The Division edit/);
+  assert.match(promptBundle.stdout, /106 CF/);
+  assert.match(promptBundle.stdout, /goal frame has no scorer\/name lower banner/);
+  assert.match(promptBundle.stdout, /QUALITY GATES/);
 });
 
 test('SEO files and downloadable PDF resume are present and valid', () => {

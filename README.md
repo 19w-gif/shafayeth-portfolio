@@ -13,7 +13,7 @@ Interactive, zero-build static portfolio built for **Md Shafayeth Ullah (Shafaye
 - **Direct inquiry builder:** Three-step inquiry wizard generating Gmail compose and `mailto:` drafts without a backend, plus honest async clipboard copy feedback.
 - **Performance & security:** Zero build step, optimized WebP/JPEG imagery, downloadable single-page PDF resume, social preview metadata (`og:image`, Twitter card, canonical, JSON-LD, `robots.txt`, `sitemap.xml`), and strict CSP/security headers via `vercel.json`.
 - **Creator project case study:** A polished Climb The Division feature with an optimized 9:16 cover, a reliable primary Drive watch link, a clearly qualified Facebook alternative, and production specs for the 106 CF Adriano edit.
-- **Creative-agent handoff pack:** [Reference-led creative direction](brand-kit/CREATIVE_DIRECTION.md), root [agent instructions](AGENTS.md), and a [versioned evaluation set](training/README.md) to help compatible agents retrieve the brief and check their outputs. This is not model fine-tuning.
+- **Creative-agent handoff pack:** [Reference-led creative direction](brand-kit/CREATIVE_DIRECTION.md), root [agent instructions](AGENTS.md), a provider-independent local [prompt assembler](scripts/build-creative-prompt.mjs), and a [versioned evaluation set](training/README.md). It retrieves the right context and checks outputs without an API key; it does not itself generate answers or fine-tune a model.
 
 ## Featured Creator Project
 
@@ -52,6 +52,7 @@ A 9:16 match-highlight edit built around the **106 CF** in-game card. The final 
 │   ├── creative_eval.jsonl    # Smoke scenarios with observable pass criteria
 │   └── sft_drafts.jsonl       # Assistant-authored candidate pairs, pending owner review
 ├── scripts/
+│   ├── build-creative-prompt.mjs # Local retrieval/context assembly for external model handoff
 │   ├── check-links.mjs     # Zero-dependency external link checker
 │   └── prepare-sft.mjs     # Validates and exports only owner-approved training pairs
 ├── tests/

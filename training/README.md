@@ -13,7 +13,9 @@ For a creative or video task, assemble context in this order:
 3. The current project brief and only the source assets relevant to that task.
 4. The matching cases in `creative_eval.jsonl` as checks before delivery.
 
-A runtime with retrieval can index these small text files and retrieve by task type (video, website, portfolio, accessibility, or delivery QA). Keep the files as the source of truth; do not bake inaccessible URLs or unverified interpretations into model memory. If the agent platform cannot load repo files, install these instructions in its system/developer prompt or its approved knowledge store. Do not put secrets or personal identifiers in this pack.
+For an immediate provider-independent handoff, run `npm run creative:prompt -- --type video_edit --task "Describe the task here"`. Supported types: `video_edit`, `reference_review`, `website_design`, `agent_training`, and `general`. The command reads the relevant source files and quality gates, then prints a complete prompt bundle to standard output. Copy that bundle into the system/developer context of the model you choose. It makes no network calls, uses no API key, and does not generate the model's answer.
+
+A future runtime with retrieval can index these small text files and retrieve by task type. Keep the files as the source of truth; do not bake inaccessible URLs or unverified interpretations into model memory. If the agent platform cannot load repo files, use the prompt builder or install these instructions in its approved knowledge store. Do not put secrets or personal identifiers in this pack.
 
 ## Evaluation set
 

@@ -28,8 +28,11 @@ jobs:
       - name: Validate creative fine-tuning drafts without exporting them
         run: npm run prepare:sft
 
+      - name: Smoke-test provider-independent creative prompt assembly
+        run: npm run creative:prompt -- --type video_edit --task "Prepare a new Climb The Division edit"
+
       - name: Check formatting with Prettier
-        run: npx --yes prettier@3 --check styles.css app.js data.js init.js scripts/check-links.mjs scripts/prepare-sft.mjs tests/portfolio.test.mjs package.json vercel.json .prettierrc.json README.md AGENTS.md brand-kit/CREATIVE_DIRECTION.md training/README.md
+        run: npx --yes prettier@3 --check styles.css app.js data.js init.js scripts/check-links.mjs scripts/prepare-sft.mjs scripts/build-creative-prompt.mjs tests/portfolio.test.mjs package.json vercel.json .prettierrc.json README.md AGENTS.md brand-kit/CREATIVE_DIRECTION.md training/README.md
 
       - name: Validate HTML markup
         run: npx --yes html-validate@8 index.html

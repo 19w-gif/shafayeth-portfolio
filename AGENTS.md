@@ -1,6 +1,6 @@
 # Repository agent instructions
 
-Before creative, video, design, or portfolio work, read `brand-kit/CREATIVE_DIRECTION.md` and `training/README.md`. Treat the current user request and repository assets as authoritative; use the relevant evaluation cases in `training/creative_eval.jsonl` as quality gates.
+Before creative, video, design, or portfolio work, read `brand-kit/CREATIVE_DIRECTION.md` and `training/README.md`. For a provider-independent handoff, assemble the matching context with `npm run creative:prompt -- --type <task-type> --task "..."`. Treat the current user request and repository assets as authoritative; use the relevant evaluation cases in `training/creative_eval.jsonl` as quality gates.
 
 ## Operating rules
 

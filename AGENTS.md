@@ -10,4 +10,4 @@ Before creative, video, design, or portfolio work, read `brand-kit/CREATIVE_DIRE
 - Keep claims, gameplay results, metrics, rights, and export properties evidence-based. Never promise views, virality, or perfection.
 - Check mobile readability, accessibility, keyboard behavior, reduced-motion support, spelling, links, crops, and the complete video/audio export when applicable.
 - Run the relevant tests and validators. Report what actually passed and disclose anything unverified.
-- The repository brief and Drive prompt are knowledge/instructions, not model training. The optional authenticated `/api/creative-agent` endpoint uses a configured Azure OpenAI deployment; it is not a GitHub-hosted model. Do not claim fine-tuning until a real Azure job completes, or claim an API response passed checks unless reviewed.
+- The repository brief and Drive prompt are knowledge/instructions, not model training. The optional authenticated `/api/creative-agent` endpoint uses the GitHub Copilot SDK with an eligible Copilot account; it is not model-weight fine-tuning. Do not claim fine-tuning until a real Azure job completes, or claim an API response passed checks unless reviewed.

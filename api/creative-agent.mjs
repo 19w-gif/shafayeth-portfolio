@@ -41,24 +41,42 @@ function getRequestBody(req) {
   throw Object.assign(new Error('A JSON request body is required.'), { status: 400 });
 }
 
-function configuredAzureEndpoint(value) {
-  let url;
-  try {
-    url = new URL(value);
-  } catch {
-    return null;
+async function createCopilotClient(token, factory) {
+  if (factory) {
+    return factory({ mode: 'empty', github: { token, useLoggedInUser: false } });
   }
-  const allowedHost =
-    url.protocol === 'https:' &&
-    (url.hostname.endsWith('.openai.azure.com') || url.hostname.endsWith('.services.ai.azure.com'));
-  if (!allowedHost || url.username || url.password || url.search || url.hash) return null;
-  if (url.pathname !== '/' && url.pathname !== '') return null;
-  return url.origin;
+  const { CopilotClient } = await import('@microsoft/copilot-sdk');
+  return new CopilotClient({
+    mode: 'empty',
+    github: { token, useLoggedInUser: false },
+  });
+}
+
+async function generateWithCopilot({ token, model, prompt, factory }) {
+  const client = await createCopilotClient(token, factory);
+  let session;
+  try {
+    await client.start();
+    session = await client.createSession({
+      model,
+      systemMessage: { mode: 'replace', content: prompt.system },
+      tools: { availableTools: [] },
+      enableConfigDiscovery: false,
+    });
+    const response = await session.sendAndWait({ prompt: prompt.user }, UPSTREAM_TIMEOUT_MS);
+    const answer = response?.data?.content;
+    if (typeof answer !== 'string' || !answer.trim()) {
+      throw new Error('The configured Copilot model returned no usable answer.');
+    }
+    return answer.trim();
+  } finally {
+    if (session) await session.disconnect().catch(() => {});
+    await client.stop().catch(() => {});
+  }
 }
 
 export async function handleCreativeAgent(req, res, dependencies = {}) {
   const env = dependencies.env ?? process.env;
-  const doFetch = dependencies.fetch ?? fetch;
 
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -94,12 +112,11 @@ export async function handleCreativeAgent(req, res, dependencies = {}) {
     return send(res, 400, { error: 'task must contain 3 to 6000 characters.' });
   }
 
-  const endpoint = configuredAzureEndpoint(env.AZURE_OPENAI_ENDPOINT);
-  const apiKey = env.AZURE_OPENAI_API_KEY;
-  const deployment = env.AZURE_OPENAI_DEPLOYMENT;
-  if (!endpoint || !apiKey || !deployment) {
-    return send(res, 503, { error: 'Azure AI runtime is not configured.' });
+  const token = env.COPILOT_GITHUB_TOKEN;
+  if (typeof token !== 'string' || token.length < 20) {
+    return send(res, 503, { error: 'GitHub Copilot runtime is not configured.' });
   }
+  const model = env.COPILOT_MODEL?.trim() || 'auto';
 
   let prompt;
   try {
@@ -108,49 +125,28 @@ export async function handleCreativeAgent(req, res, dependencies = {}) {
     return send(res, 500, { error: 'Creative instructions could not be loaded.' });
   }
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
   try {
-    const upstream = await doFetch(`${endpoint}/openai/v1/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'api-key': apiKey,
-      },
-      body: JSON.stringify({
-        model: deployment,
-        messages: [
-          { role: 'system', content: prompt.system },
-          { role: 'user', content: prompt.user },
-        ],
-        max_completion_tokens: MAX_OUTPUT_TOKENS,
-        temperature: 0.5,
-      }),
-      signal: controller.signal,
+    const answer = await generateWithCopilot({
+      token,
+      model,
+      prompt,
+      factory: dependencies.createClient,
     });
-    if (!upstream.ok) {
-      return send(res, 502, { error: 'The configured model provider returned an error.' });
-    }
-
-    const result = await upstream.json();
-    const answer = result?.choices?.[0]?.message?.content;
-    if (typeof answer !== 'string' || !answer.trim()) {
-      return send(res, 502, { error: 'The configured model returned no usable answer.' });
-    }
     return send(res, 200, {
-      answer: answer.trim(),
+      answer,
       taskType: body.type,
-      deployment,
+      provider: 'GitHub Copilot',
+      model,
       qualityChecks: prompt.qualityChecks,
       note: 'Quality checks are provided for review; this response has not independently passed them.',
     });
   } catch (error) {
-    const timedOut = error?.name === 'AbortError';
+    const timedOut = /timed? ?out|timeout/i.test(error?.message ?? '');
     return send(res, timedOut ? 504 : 502, {
-      error: timedOut ? 'The model request timed out.' : 'The model provider could not be reached.',
+      error: timedOut
+        ? 'The model request timed out.'
+        : 'GitHub Copilot could not complete the request.',
     });
-  } finally {
-    clearTimeout(timeout);
   }
 }
 

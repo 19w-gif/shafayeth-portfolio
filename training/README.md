@@ -4,24 +4,23 @@
 
 The versioned instruction pack and evaluation cases are the source of truth for the Climb The Division creative assistant. The local prompt assembler and hosted endpoint load relevant instructions and checks on each task; they are not model weights and do not claim that a response has passed those checks.
 
-## GitHub is the repo host, not the model provider
+## GitHub Copilot runtime and fine-tuning limits
 
-GitHub Models has been retired. GitHub's current documentation directs projects needing AI model access to Azure AI Foundry; GitHub Copilot services are separate and do not provide this project's general-purpose model API or fine-tuning endpoint. See the [GitHub Models retirement notice](https://docs.github.com/en/github-models/quickstart).
+GitHub Models has been retired. GitHub's current [Copilot SDK](https://github.com/microsoft/copilot-sdk) can run model-backed Copilot sessions for accounts with an eligible Copilot subscription and policy access. The SDK is transitioning to the Microsoft organization/package namespace; this repo uses the maintained `@microsoft/copilot-sdk` package. It is an agent runtime, not a model-weight fine-tuning service.
 
-This repository therefore uses Azure OpenAI's OpenAI-compatible chat-completions API for a real text-agent runtime, and Azure OpenAI fine-tuning APIs for an explicitly user-triggered training pilot. This is a practical GitHub-recommended migration path, not a claim that GitHub itself hosts or trains the model. Verify your Azure model, region, quota, pricing, and fine-tuning eligibility before configuration.
+This repository uses the GitHub Copilot SDK for inference. Fine-tuning remains an explicitly user-triggered Azure OpenAI pilot because GitHub does not offer a general fine-tuning endpoint. See the [GitHub Models retirement notice](https://docs.github.com/en/github-models/quickstart). Check your Copilot entitlement/model access and Azure's current model, region, quota, pricing, and fine-tuning eligibility before use.
 
 ## Live text-agent runtime
 
-The Vercel serverless endpoint is `POST /api/creative-agent`. It accepts only `type` and `task`, loads repo instructions and matching quality checks, and sends system and user messages separately to the configured Azure deployment. It is intentionally text-only: it does not edit video, access links, browse sources, or execute tools.
+The Vercel serverless endpoint is `POST /api/creative-agent`. It accepts only `type` and `task`, loads repo instructions and matching quality checks, and sends system and user messages separately to the configured GitHub Copilot SDK model. It is intentionally text-only: it does not edit video, access links, browse sources, or execute tools.
 
 Set these in Vercel's **encrypted/sensitive** project environment settings (or a secure local environment):
 
-- `AZURE_OPENAI_ENDPOINT` — Azure resource root, such as `https://YOUR-RESOURCE.openai.azure.com`.
-- `AZURE_OPENAI_API_KEY` — resource API key. Do not commit, log, or send it in chat.
-- `AZURE_OPENAI_DEPLOYMENT` — the exact chat-model deployment name in your Azure resource.
+- `COPILOT_GITHUB_TOKEN` — a supported GitHub Copilot SDK token with an eligible Copilot subscription and model access. Do not use or expose the token in browser JavaScript; do not commit, log, or send it in chat.
+- `COPILOT_MODEL` — optional model ID available to the account; defaults to `auto`.
 - `CREATIVE_AGENT_ACCESS_TOKEN` — a random secret of at least 32 characters, used as a bearer token for the endpoint. Create/store it directly in a secure secret manager; do not put it in browser JavaScript or a public page.
 
-The endpoint is disabled until all four values are configured. It restricts requests to authenticated POST JSON, limits task/body size and output tokens, allows only Azure endpoint hostnames, applies a 30-second upstream timeout, returns generic upstream errors, and disables caching. Keep this private endpoint behind the access token; configure provider usage limits and monitor costs in Azure. Rotating the access token immediately revokes the previous one.
+The endpoint is disabled until the Copilot token and access token are configured. It restricts requests to authenticated POST JSON, limits task/body size and output tokens, uses the Copilot SDK with an empty agent mode and no tools, applies a 30-second inference timeout, returns generic provider errors, and disables caching. Keep this private endpoint behind the access token; configure/monitor Copilot usage and policy in GitHub. Rotating the access token immediately revokes the previous one.
 
 Example request from a trusted local machine (never paste a real key into shell history on a shared machine):
 

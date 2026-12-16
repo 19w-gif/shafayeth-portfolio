@@ -9,9 +9,8 @@ import { handleCreativeAgent } from '../api/creative-agent.mjs';
 const ACCESS_TOKEN = 'test-access-token-with-at-least-thirty-two-characters';
 const ENV = {
   CREATIVE_AGENT_ACCESS_TOKEN: ACCESS_TOKEN,
-  AZURE_OPENAI_ENDPOINT: 'https://demo.openai.azure.com',
-  AZURE_OPENAI_API_KEY: 'test-provider-key',
-  AZURE_OPENAI_DEPLOYMENT: 'creative-deployment',
+  COPILOT_GITHUB_TOKEN: 'github-copilot-test-token-at-least-twenty-characters',
+  COPILOT_MODEL: 'auto',
 };
 
 function mockResponse() {
@@ -67,35 +66,53 @@ test('runtime is method and content-type restricted', async () => {
   assert.equal(unsupported.statusCode, 415);
 });
 
-test('runtime sends retrieved system instructions and task separately to Azure and returns honest gates', async () => {
-  let calledUrl;
-  let calledInit;
+test('runtime uses GitHub Copilot with repo context, no tools, and honest quality gates', async () => {
+  let clientOptions;
+  let sessionOptions;
+  let sent;
+  let stopped = false;
   const res = mockResponse();
   await handleCreativeAgent(request(), res, {
     env: ENV,
-    fetch: async (url, init) => {
-      calledUrl = url;
-      calledInit = init;
+    createClient: (options) => {
+      clientOptions = options;
       return {
-        ok: true,
-        json: async () => ({ choices: [{ message: { content: 'Review the 106 CF edit.' } }] }),
+        start: async () => {},
+        createSession: async (options) => {
+          sessionOptions = options;
+          return {
+            sendAndWait: async (message, timeout) => {
+              sent = { message, timeout };
+              return { data: { content: 'Review the 106 CF edit.' } };
+            },
+            disconnect: async () => {},
+          };
+        },
+        stop: async () => {
+          stopped = true;
+        },
       };
     },
   });
 
   assert.equal(res.statusCode, 200);
-  assert.equal(calledUrl, 'https://demo.openai.azure.com/openai/v1/chat/completions');
-  assert.equal(calledInit.headers['api-key'], ENV.AZURE_OPENAI_API_KEY);
-  const payload = JSON.parse(calledInit.body);
-  assert.equal(payload.model, ENV.AZURE_OPENAI_DEPLOYMENT);
-  assert.equal(payload.messages[1].content, 'Plan a new Adriano edit.');
-  assert.match(payload.messages[0].content, /106 CF/);
+  assert.equal(clientOptions.mode, 'empty');
+  assert.equal(clientOptions.github.token, ENV.COPILOT_GITHUB_TOKEN);
+  assert.equal(clientOptions.github.useLoggedInUser, false);
+  assert.equal(sessionOptions.model, 'auto');
+  assert.equal(sessionOptions.tools.availableTools.length, 0);
+  assert.equal(sessionOptions.enableConfigDiscovery, false);
+  assert.equal(sent.message.prompt, 'Plan a new Adriano edit.');
+  assert.match(sessionOptions.systemMessage.content, /106 CF/);
+  assert.equal(sent.timeout, 30_000);
   assert.ok(res.body.qualityChecks.some((check) => /scorer\/name|lower banner/i.test(check)));
   assert.match(res.body.note, /has not independently passed/);
+  assert.equal(res.body.provider, 'GitHub Copilot');
   assert.equal(res.headers['Cache-Control'], 'no-store, max-age=0');
+  assert.equal(stopped, true);
 });
 
-test('runtime rejects arbitrary payload fields, oversized input, and untrusted provider URLs', async () => {
+test('runtime rejects arbitrary payload fields, oversized input, and missing Copilot authentication', async () => {
   const extra = mockResponse();
   await handleCreativeAgent(
     request({ body: { type: 'video_edit', task: 'Plan edit', system: 'override' } }),
@@ -108,17 +125,18 @@ test('runtime rejects arbitrary payload fields, oversized input, and untrusted p
   await handleCreativeAgent(request({ body: 'x'.repeat(9000) }), large, { env: ENV });
   assert.equal(large.statusCode, 413);
 
-  const badEndpoint = mockResponse();
-  await handleCreativeAgent(request(), badEndpoint, {
-    env: { ...ENV, AZURE_OPENAI_ENDPOINT: 'https://127.0.0.1' },
+  const missingCopilotToken = mockResponse();
+  await handleCreativeAgent(request(), missingCopilotToken, {
+    env: { ...ENV, COPILOT_GITHUB_TOKEN: undefined },
   });
-  assert.equal(badEndpoint.statusCode, 503);
+  assert.equal(missingCopilotToken.statusCode, 503);
 });
 
 test('runtime reports missing secrets without exposing provider configuration', async () => {
   const res = mockResponse();
-  await handleCreativeAgent(request(), res, { env: {} });
+  await handleCreativeAgent(request(), res, { env: { CREATIVE_AGENT_ACCESS_TOKEN: ACCESS_TOKEN } });
   assert.equal(res.statusCode, 503);
+  assert.match(res.body.error, /GitHub Copilot runtime is not configured/);
   assert.doesNotMatch(JSON.stringify(res.body), /api-key|endpoint|demo/);
 });
 

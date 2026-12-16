@@ -31,6 +31,8 @@
       moments: '7 match moments',
       audio: '48 kHz AAC · score + transition design',
       image: 'assets/projects/climb-the-division-adriano-ep03.webp',
+      videoUrl:
+        'https://drive.google.com/file/d/1v6CWLOhUnNUZ10uVmv37HRZBnSxVqmT0/view?usp=drivesdk',
       facebookUrl: 'https://www.facebook.com/share/v/1JqSGAk11N/',
       liveUrl: 'https://efootball-div-1-creator-website-to.vercel.app',
     },

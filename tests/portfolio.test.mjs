@@ -253,9 +253,12 @@ test('featured Climb The Division case study links to the supplied source and sh
   assert.equal(featuredBuild.format, '1080×1920 · 30 fps');
   assert.equal(featuredBuild.runtime, '23.5 seconds');
   assert.equal(featuredBuild.moments, '7 match moments');
+  assert.match(featuredBuild.videoUrl, /^https:\/\/drive\.google\.com\/file\/d\//);
   assert.match(featuredBuild.facebookUrl, /^https:\/\/www\.facebook\.com\/share\/v\//);
   assert.ok(fs.existsSync(path.join(ROOT, featuredBuild.image)));
-  assert.match(html, /Open Facebook video/);
+  assert.match(html, /Watch final edit/);
+  assert.match(html, /Facebook reference \(access may vary\)/);
+  assert.match(readme, /Watch the finished edit/);
   assert.match(html, /Climb The Division/);
   assert.match(html, /name-free goal frame/);
 });

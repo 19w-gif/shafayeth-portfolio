@@ -18,11 +18,11 @@ Interactive, zero-build static portfolio built for **Md Shafayeth Ullah (Shafaye
 
 ### Climb The Division — Adriano, Episode 03
 
-A 9:16 match-highlight edit built around the **106 CF** in-game card. The final cut runs 23.5 seconds at 1080×1920/30 fps, with seven match moments, a clean goal frame, and transitions/sound effects shaped to the edit. The supplied source clip is linked below; availability may depend on Facebook access settings.
+A 9:16 match-highlight edit built around the **106 CF** in-game card. The final cut runs 23.5 seconds at 1080×1920/30 fps, with seven match moments, a clean goal frame, and transitions/sound effects shaped to the edit.
 
-[![Watch Climb The Division — Adriano Episode 03](assets/projects/adriano-episode-03-preview.webp)](https://www.facebook.com/share/v/1JqSGAk11N/)
+[![Watch Climb The Division — Adriano Episode 03](assets/projects/adriano-episode-03-preview.webp)](https://drive.google.com/file/d/1v6CWLOhUnNUZ10uVmv37HRZBnSxVqmT0/view?usp=drivesdk)
 
-[Open the source video on Facebook ↗](https://www.facebook.com/share/v/1JqSGAk11N/) · [Explore Climb The Division ↗](https://efootball-div-1-creator-website-to.vercel.app)
+[Watch the finished edit ↗](https://drive.google.com/file/d/1v6CWLOhUnNUZ10uVmv37HRZBnSxVqmT0/view?usp=drivesdk) · [Facebook reference (access may vary) ↗](https://www.facebook.com/share/v/1JqSGAk11N/) · [Explore Climb The Division ↗](https://efootball-div-1-creator-website-to.vercel.app)
 
 ## Project Structure
 

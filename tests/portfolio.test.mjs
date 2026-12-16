@@ -327,6 +327,25 @@ test('vercel.json configures clean URLs, security headers, and asset caching', (
   );
 });
 
+test('creative direction preserves supplied references and quality constraints', () => {
+  const brief = read('brand-kit/CREATIVE_DIRECTION.md');
+  for (const reelId of [
+    'DfSNfcsIAlG',
+    'DfOlH9biEBI',
+    'DgnDmHxTlG_',
+    'Dg77gY3vbgY',
+    'Dc3jgy8Olgz',
+    'Dew7qV-M5lN',
+    'DewmsCTtljp',
+    'Dfh6DZ3xe5Z',
+  ]) {
+    assert.ok(brief.includes(reelId), `Missing supplied reference ${reelId}`);
+  }
+  assert.match(brief, /When the user says “top notch”/);
+  assert.match(brief, /106 CF/);
+  assert.match(brief, /does \*\*not\*\* automatically configure or synchronize/);
+});
+
 test('SEO files and downloadable PDF resume are present and valid', () => {
   const robots = read('robots.txt');
   const sitemap = read('sitemap.xml');

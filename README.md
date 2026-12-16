@@ -12,7 +12,8 @@ Interactive, zero-build static portfolio built for **Md Shafayeth Ullah (Shafaye
 - **Accessible interactions:** Keyboard-operable 3D skill doors, focus-trapped dossier drawer and printable CV modal, separated tilt/flip 3D credential card, progressive scroll reveals, `prefers-reduced-motion` support, and opt-in UI sound effects.
 - **Direct inquiry builder:** Three-step inquiry wizard generating Gmail compose and `mailto:` drafts without a backend, plus honest async clipboard copy feedback.
 - **Performance & security:** Zero build step, optimized WebP/JPEG imagery, downloadable single-page PDF resume, social preview metadata (`og:image`, Twitter card, canonical, JSON-LD, `robots.txt`, `sitemap.xml`), and strict CSP/security headers via `vercel.json`.
-- **Creator project case study:** A polished Climb The Division feature with an optimized 9:16 cover, Facebook source-video link, and clearly labeled production specs for the 106 CF Adriano edit.
+- **Creator project case study:** A polished Climb The Division feature with an optimized 9:16 cover, a reliable primary Drive watch link, a clearly qualified Facebook alternative, and production specs for the 106 CF Adriano edit.
+- **Reusable creative brief:** [Reference-led direction and the “top notch” delivery checklist](brand-kit/CREATIVE_DIRECTION.md), with the user's supplied Instagram Reel links and persistent project constraints.
 
 ## Featured Creator Project
 
@@ -43,6 +44,8 @@ A 9:16 match-highlight edit built around the **106 CF** in-game card. The final 
 │   ├── projects/            # Optimized Climb The Division case-study cover
 │   ├── favicon.svg         # Vector monogram favicon
 │   └── apple-touch-icon.png
+├── brand-kit/
+│   └── CREATIVE_DIRECTION.md  # Supplied references, quality bar, and reusable agent handoff
 ├── scripts/
 │   └── check-links.mjs     # Zero-dependency external link checker
 ├── tests/

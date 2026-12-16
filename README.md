@@ -48,10 +48,12 @@ A 9:16 match-highlight edit built around the **106 CF** in-game card. The final 
 ├── brand-kit/
 │   └── CREATIVE_DIRECTION.md  # Supplied references, quality bar, and creative constraints
 ├── training/
-│   ├── README.md              # Retrieval and evaluation workflow; training status and prerequisites
-│   └── creative_eval.jsonl    # Smoke scenarios with observable pass criteria
+│   ├── README.md              # Retrieval, eval, and fine-tuning review workflow
+│   ├── creative_eval.jsonl    # Smoke scenarios with observable pass criteria
+│   └── sft_drafts.jsonl       # Assistant-authored candidate pairs, pending owner review
 ├── scripts/
-│   └── check-links.mjs     # Zero-dependency external link checker
+│   ├── check-links.mjs     # Zero-dependency external link checker
+│   └── prepare-sft.mjs     # Validates and exports only owner-approved training pairs
 ├── tests/
 │   └── portfolio.test.mjs  # Zero-dependency Node test suite
 ├── .github/workflows/ci.yml

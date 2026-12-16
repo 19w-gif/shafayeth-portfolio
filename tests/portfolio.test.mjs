@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
@@ -354,6 +355,10 @@ test('agent retrieval pack and creative evaluation cases are complete', () => {
     .trim()
     .split(/\r?\n/)
     .map((line) => JSON.parse(line));
+  const drafts = read('training/sft_drafts.jsonl')
+    .trim()
+    .split(/\r?\n/)
+    .map((line) => JSON.parse(line));
 
   assert.match(instructions, /brand-kit\/CREATIVE_DIRECTION\.md/);
   assert.match(instructions, /106 CF/);
@@ -369,6 +374,35 @@ test('agent retrieval pack and creative evaluation cases are complete', () => {
     assert.ok(item.task_type && item.prompt && item.source_of_truth, `Incomplete case ${item.id}`);
     assert.ok(item.pass_criteria.length >= 3, `Too few evaluation criteria for ${item.id}`);
   }
+  assert.ok(drafts.length >= 4, 'Keep a starter set of reviewed creative-response candidates');
+  assert.equal(
+    new Set(drafts.map((item) => item.id)).size,
+    drafts.length,
+    'Draft IDs must be unique'
+  );
+  for (const draft of drafts) {
+    assert.equal(
+      draft.review_status,
+      'draft',
+      'Never treat assistant-authored candidates as owner-approved'
+    );
+    assert.ok(draft.messages.some((message) => message.role === 'user'));
+    assert.ok(draft.messages.some((message) => message.role === 'assistant'));
+    assert.ok(draft.sources.length > 0, `Missing source for ${draft.id}`);
+  }
+
+  const exportAttempt = spawnSync(
+    process.execPath,
+    [
+      path.join(ROOT, 'scripts/prepare-sft.mjs'),
+      '--export',
+      path.join(ROOT, 'training/unapproved-test-export.jsonl'),
+    ],
+    { encoding: 'utf8' }
+  );
+  assert.notEqual(exportAttempt.status, 0, 'Unapproved drafts must never export for training');
+  assert.match(exportAttempt.stderr, /No approved examples/);
+  assert.ok(!fs.existsSync(path.join(ROOT, 'training/unapproved-test-export.jsonl')));
 });
 
 test('SEO files and downloadable PDF resume are present and valid', () => {

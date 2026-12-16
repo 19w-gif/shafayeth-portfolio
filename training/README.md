@@ -19,6 +19,17 @@ A runtime with retrieval can index these small text files and retrieve by task t
 
 `creative_eval.jsonl` contains scenarios and observable pass criteria. It is a **behavioral evaluation set**, not positive/negative examples for training. The current cases are only a smoke suite; add owner-reviewed holdout cases before treating scores as representative. An evaluator should record the prompt version, runtime/model, date, raw output, each criterion pass/fail, and any unresolved uncertainty. Do not self-report a score as independent validation.
 
+## Fine-tuning draft workflow
+
+`sft_drafts.jsonl` contains assistant-authored bootstrap pairs derived from the owner's explicit constraints. Every record is marked `review_status: "draft"`; these targets are not owner-approved and must not be used for training until the owner reviews them. The pack intentionally does not silently turn draft advice into model training data.
+
+- Validate and count: `npm run prepare:sft`
+- After owner review, change only approved records to `review_status: "approved"`.
+- Export the approved messages: `npm run prepare:sft -- --export training/out.jsonl`
+- The exporter strips internal IDs and notes, refuses an empty approved set, and never overwrites an existing file. Validate the resulting JSONL with the selected provider before training.
+
+These are a small bootstrap set for a **text creative assistant**, not data to train a video-generation model. Keep evaluation/holdout prompts separate from training examples.
+
 ## When actual fine-tuning may be worthwhile
 
 Start with retrieval + instructions because the desired behavior is a changing creative brief and explicit constraints. Fine-tuning may be worth a pilot only if a named model/runtime exists and repeated evaluations show the instructions are insufficient. First curate a set of owner-authorized tasks paired with the owner's approved ideal responses; include varied website/video/copy tasks, edge cases, rejected outputs with reasons, and explicit permissions for every training asset. Keep a held-out set that is never used for training. Never use the supplied creators' videos as training media unless the user has rights/permission; use high-level written principles instead. Compare the tuned model against the same baseline and holdout set before deployment, and roll back if constraint-following, truthfulness, originality, or task performance regresses.
